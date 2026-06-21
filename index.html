@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+
+<title>Tic Tac Toe</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<svg id="bg-rays"
+     viewBox="0 0 600 600"
+
+     preserveAspectRatio="xMidYMid slice"
+
+     xmlns="http://www.w3.org/2000/svg">
+
+  <g transform="translate(300,300)" opacity="0.6">
+
+    <line x1="0" y1="0" x2="600"  y2="0"    stroke="var(--accent-a)" stroke-width="0.5"/>
+
+    <line x1="0" y1="0" x2="520"  y2="300"  stroke="var(--accent-a)" stroke-width="0.5"/>
+
+    <line x1="0" y1="0" x2="300"  y2="520"  stroke="var(--accent-b)" stroke-width="0.5"/>
+
+    <line x1="0" y1="0" x2="0"    y2="600"  stroke="var(--accent-b)" stroke-width="0.5"/>
+
+    <line x1="0" y1="0" x2="-300" y2="520"  stroke="var(--accent-a)" stroke-width="0.5"/>
+
+    <line x1="0" y1="0" x2="-520" y2="300"  stroke="var(--accent-a)" stroke-width="0.5"/>
+
+    <line x1="0" y1="0" x2="-600" y2="0"    stroke="var(--accent-b)" stroke-width="0.5"/>
+
+    <line x1="0" y1="0" x2="-520" y2="-300" stroke="var(--accent-b)" stroke-width="0.5"/>
+
+    <line x1="0" y1="0" x2="-300" y2="-520" stroke="var(--accent-a)" stroke-width="0.5"/>
+
+    <line x1="0" y1="0" x2="0"    y2="-600" stroke="var(--accent-a)" stroke-width="0.5"/>
+
+    <line x1="0" y1="0" x2="300"  y2="-520" stroke="var(--accent-b)" stroke-width="0.5"/>
+
+    <line x1="0" y1="0" x2="520"  y2="-300" stroke="var(--accent-b)" stroke-width="0.5"/>
+
+  </g>
+</svg>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div id="splash">
+
+  <div class="splash-symbols">
+    <span class="float-sym">✕</span>
+    <span class="float-sym">○</span>
+    <span class="float-sym">○</span>
+    <span class="float-sym">✕</span>
+  </div>
+
+  <h1 class="splash-title">Tic-Tac-Toe</h1>
+
+  <p class="splash-tagline">Neon Edition · Choose Your Mode</p>
+
+  <div class="splash-modes">
+
+    <button class="splash-mode-btn" onclick="startGame('pvp')">
+
+      <span class="btn-label">PLAY</span>
+
+      <span class="btn-sub">👥 vs Player</span>
+
+    </button>
+
+    <button class="splash-mode-btn" onclick="startGame('easy')">
+      <span class="btn-label">PLAY</span>
+      <span class="btn-sub">🤖 Easy AI</span>
+
+    </button>
+
+    <button class="splash-mode-btn" onclick="startGame('hard')">
+      <span class="btn-label">PLAY</span>
+      <span class="btn-sub">🧠 Hard AI</span>
+
+    </button>
+
+  </div>
+
+  <div class="theme-dots">
+    <div class="theme-dot active" data-t="pink"  onclick="setTheme('pink',this)"></div>
+
+    <div class="theme-dot"        data-t="green" onclick="setTheme('green',this)"></div>
+    <div class="theme-dot"        data-t="blue"  onclick="setTheme('blue',this)"></div>
+    <div class="theme-dot"        data-t="light" onclick="setTheme('light',this)"></div>
+  </div>
+</div>
+
+<div id="settings-overlay">
+
+  <button class="settings-close" onclick="closeSettings()">✕</button>
+
+  <div class="settings-panel">
+
+    <div class="settings-row">
+      <span class="settings-label">
+        <span class="settings-icon">🎵</span> Music
+
+      </span>
+      <button class="toggle on" id="music-toggle" onclick="toggleSetting('music')"></button>
+
+    </div>
+
+    <div class="settings-row">
+      <span class="settings-label">
+        <span class="settings-icon">🔊</span> Sound
+      </span>
+      <button class="toggle on" id="sound-toggle" onclick="toggleSetting('sound')"></button>
+    </div>
+
+    <div class="settings-divider"></div>
+
+    <div class="settings-row">
+      <span class="settings-label" style="font-size:0.8rem">Theme</span>
+
+      <div class="settings-themes">
+
+        <div class="s-dot active" data-t="pink"  onclick="setThemeFromSettings('pink')"></div>
+        <div class="s-dot"        data-t="green" onclick="setThemeFromSettings('green')"></div>
+        <div class="s-dot"        data-t="blue"  onclick="setThemeFromSettings('blue')"></div>
+        <div class="s-dot"        data-t="light" onclick="setThemeFromSettings('light')"></div>
+      </div>
+    </div>
+
+    <div class="settings-divider"></div>
+
+    <button class="quit-btn" onclick="quitToSplash()">
+      <span>⏎</span> Quit to Menu
+    </button>
+
+  </div>
+</div>
+
+<div id="result-overlay">
+
+  <div class="result-popup">
+    <div class="result-emoji" id="res-emoji">🏆</div>
+
+    <div class="result-title" id="res-title">You Win!</div>
+
+    <div class="result-sub" id="res-sub">Brilliant strategy. The grid bows.</div>
+
+    <div class="result-stars" id="res-stars">
+      <span class="star">⭐</span>
+      <span class="star">⭐</span>
+      <span class="star">⭐</span>
+
+    </div>
+
+    <div class="result-btns">
+      <button class="result-btn again" onclick="closeResult(); restartGame()">▶ Again</button>
+
+      <button class="result-btn reset" onclick="closeResult(); fullReset()">↺ Reset</button>
+
+    </div>
+  </div>
+</div>
+
+<div id="game">
+
+  <div class="hud-bar">
+
+    <button class="hud-menu-btn" onclick="openSettings()" aria-label="Settings">
+
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <div class="hud-score">SCORE: <span id="hud-score-val">0</span></div>
+
+    <div class="hud-timer" id="hud-timer">
+
+      <span class="timer-icon">⏱</span>
+
+      <span id="timer-display">00:30</span>
+
+    </div>
+
+  </div>
+
+  <div class="info-row">
+    <span class="stage-badge" id="stage-badge">STAGE 01</span>
+
+    <div class="status-text" id="status-text">
+      <span class="sx">X</span>'s Turn
+
+    </div>
+
+    <span style="width:64px"></span>
+
+  </div>
+
+  <div class="arena">
+
+    <div class="player-panel active" id="panel-x">
+
+      <div class="player-tag">
+        <span class="tag-arrow">▶</span>
+
+        <span id="label-x">YOU</span>
+
+      </div>
+
+      <div class="player-sym">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+          <line x1="10" y1="10" x2="50" y2="50"
+                stroke="var(--accent-a)"
+
+                stroke-width="8"
+                stroke-linecap="round"/>
+
+          <line x1="50" y1="10" x2="10" y2="50"
+                stroke="var(--accent-a)"
+                stroke-width="8"
+                stroke-linecap="round"/>
+
+        </svg>
+      </div>
+
+      <div class="player-score-mini" id="mini-score-x">0</div>
+
+    </div>
+
+    <div class="board-wrap">
+
+      <div class="board-glow-border"></div>
+
+      <div class="board" id="board"></div>
+
+      <svg id="win-line-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+
+        <line id="wl"
+              x1="0" y1="0" x2="0" y2="0"
+
+              stroke="var(--accent-win)"
+
+              stroke-width="5"
+              stroke-linecap="round"
+              opacity="0"
+
+              style="filter:drop-shadow(0 0 10px var(--accent-win));
+                     transition: stroke-dashoffset 0.5s ease, opacity 0.2s;"/>
+
+      </svg>
+    </div>
+
+    <div class="player-panel" id="panel-o">
+
+      <div class="player-tag">
+        <span class="tag-arrow">▶</span>
+        <span id="label-o">AI</span>
+
+      </div>
+
+      <div class="player-sym">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="30" cy="30" r="18"
+                  stroke="var(--accent-b)"
+
+                  stroke-width="8"/>
+
+        </svg>
+      </div>
+
+      <div class="player-score-mini" id="mini-score-o">0</div>
+    </div>
+
+  </div>
+
+  <div class="lives-row" id="lives-row">
+
+  </div>
+
+  <div class="carousel-dots" id="carousel-dots">
+
+    <div class="dot active" data-t="pink"  onclick="setTheme('pink',null); syncDots()"></div>
+
+    <div class="dot"        data-t="green" onclick="setTheme('green',null); syncDots()"></div>
+    <div class="dot"        data-t="blue"  onclick="setTheme('blue',null); syncDots()"></div>
+    <div class="dot"        data-t="light" onclick="setTheme('light',null); syncDots()"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="undoMove()">↩ Undo</button>
+
+    <button class="btn primary" onclick="restartGame()">↺ New Game</button>
+
+  </div>
+
+</div>
+<script src="script.js"></script>
+
+</body>
+
+</html>
